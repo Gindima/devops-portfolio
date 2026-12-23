@@ -1,0 +1,29 @@
+# .gitignore
+.venv/
+db.sqlite3
+*.tfstate*
+.terraform/
+# --- Secrets et config locale (jamais commités) ---
+.env
+.env.*
+!.env.example
+!.env.dev.example
+/docker-compose.yml
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+venv/
+
+# --- Générés ---
+/staticfiles/
+/media/
+/static/css/components.css
+*.log
+db.sqlite3
+celerybeat-schedule*
+
+# --- Divers ---
+*.pem
+*.dump
+.DS_Store

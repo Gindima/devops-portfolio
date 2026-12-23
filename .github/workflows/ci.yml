@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: taches
+          POSTGRES_USER: taches
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U taches -d taches"
+          --health-interval 5s --health-retries 10
+    env:
+      SECRET_KEY: ci-only-key
+      DEBUG: "False"
+      ALLOWED_HOSTS: localhost
+      POSTGRES_DB: taches
+      POSTGRES_USER: taches
+      POSTGRES_PASSWORD: ci-only
+      DB_HOST: localhost
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test
+      - run: docker build -t gestion-taches:${{ github.sha }} .

@@ -1,0 +1,9 @@
+# --- Socle ---
+Django>=6.1,<6.2
+psycopg2-binary>=2.9.11
+python-decouple>=3.8
+packaging>=24.0
+
+# --- Spécifique à la boutique ---
+nh3>=0.2
+Pillow>=12
