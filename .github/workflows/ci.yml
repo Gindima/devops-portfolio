@@ -1,4 +1,4 @@
-name: CI
+name: Continuous Integration
 on:
   push:
     branches: [main]
@@ -25,7 +25,7 @@ jobs:
       POSTGRES_DB: taches
       POSTGRES_USER: taches
       POSTGRES_PASSWORD: ci-only
-      DB_HOST: localhost
+      POSTGRES_HOST: localhost
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
