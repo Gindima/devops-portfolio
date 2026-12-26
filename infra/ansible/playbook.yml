@@ -1,0 +1,73 @@
+- hosts: app
+  become: true
+  vars:
+    db_password: "{{ lookup('ansible.builtin.password', '~/.devops-portfolio/db_password chars=ascii_letters,digits') }}"
+    secret_key: "{{ lookup('ansible.builtin.password', '~/.devops-portfolio/secret_key length=50 chars=ascii_letters,digits') }}"
+  tasks:
+    - name: Installer Docker
+      apt:
+        name: [docker.io, docker-compose-v2]
+        update_cache: true
+
+    - name: Créer le dossier de l'application
+      file:
+        path: /opt/app
+        state: directory
+        mode: "0700"
+
+    - name: Écrire les variables d'environnement
+      no_log: true
+      copy:
+        dest: /opt/app/.env
+        mode: "0600"
+        content: |
+          SECRET_KEY={{ secret_key }}
+          DEBUG=False
+          ALLOWED_HOSTS={{ inventory_hostname }},localhost
+          POSTGRES_DB=taches
+          POSTGRES_USER=taches
+          POSTGRES_PASSWORD={{ db_password }}
+          POSTGRES_HOST=db
+
+    - name: Écrire le fichier Compose
+      copy:
+        dest: /opt/app/compose.yml
+        content: |
+          services:
+            web:
+              image: {{ image }}:{{ tag }}
+              env_file: .env
+              ports: ["80:8000"]
+              restart: unless-stopped
+              depends_on:
+                db:
+                  condition: service_healthy
+            db:
+              image: postgres:17-alpine
+              env_file: .env
+              restart: unless-stopped
+              volumes: ["pgdata:/var/lib/postgresql/data"]
+              healthcheck:
+                test: ["CMD-SHELL", "pg_isready -U taches -d taches"]
+                interval: 5s
+                retries: 10
+          volumes:
+            pgdata:
+
+    - name: Démarrer les conteneurs
+      command: docker compose up -d
+      args:
+        chdir: /opt/app
+
+    - name: Appliquer les migrations
+      command: docker compose exec -T web python manage.py migrate --noinput
+      args:
+        chdir: /opt/app
+
+    - name: Vérifier l'application
+      uri:
+        url: http://localhost/healthz/
+      register: health
+      until: health.status == 200
+      retries: 10
+      delay: 3

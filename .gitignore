@@ -2,7 +2,6 @@
 .venv/
 db.sqlite3
 *.tfstate*
-.terraform/
 # --- Secrets et config locale (jamais commités) ---
 .env
 .env.*
@@ -27,3 +26,36 @@ celerybeat-schedule*
 *.pem
 *.dump
 .DS_Store
+
+# Dossier Terraform
+.terraform/
+
+# Fichiers d'état
+*.tfstate
+*.tfstate.*
+
+# Fichiers de crash
+crash.log
+crash.*.log
+
+# Variables potentiellement sensibles
+*.tfvars
+*.tfvars.json
+
+# Fichiers de configuration locaux
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Plans Terraform générés
+*.tfplan
+
+# Configuration locale
+.terraformrc
+terraform.rc
+
+# Clés SSH
+*.pem
+*.key
+inventory.ini
